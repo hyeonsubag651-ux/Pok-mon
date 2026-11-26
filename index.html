@@ -1,590 +1,943 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>포켓몬스터 1세대 웹 배틀</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'DungGeunMo', 'Courier New', monospace, sans-serif;
-        }
-
-        body {
-            background-color: #202020;
-            color: #101010;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        #game-container {
-            width: 100%;
-            max-width: 600px;
-            background-color: #f8f8f8;
-            border: 4px solid #303030;
-            border-radius: 12px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Screen Header */
-        header {
-            background-color: #cc0000;
-            color: white;
-            text-align: center;
-            padding: 15px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            letter-spacing: 1px;
-            border-bottom: 4px solid #303030;
-        }
-
-        /* Main View Screen */
-        #screen {
-            padding: 20px;
-            background: linear-gradient(to bottom, #e0f7fa, #ffffff);
-            min-height: 260px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border-bottom: 4px solid #303030;
-        }
-
-        .status-box {
-            background-color: #f8f9fa;
-            border: 3px solid #303030;
-            border-radius: 8px;
-            padding: 10px 15px;
-            width: 75%;
-            box-shadow: 3px 3px 0px #888888;
-        }
-
-        .status-box.opponent {
-            align-self: flex-start;
-        }
-
-        .status-box.player {
-            align-self: flex-end;
-        }
-
-        .pokemon-info {
-            display: flex;
-            justify-content: space-between;
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-
-        .hp-bar-outer {
-            width: 100%;
-            height: 16px;
-            background-color: #e0e0e0;
-            border: 2px solid #303030;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .hp-bar-inner {
-            height: 100%;
-            width: 100%;
-            background-color: #4caf50;
-            transition: width 0.4s ease, background-color 0.4s ease;
-        }
-
-        .hp-text {
-            text-align: right;
-            font-size: 0.85rem;
-            margin-top: 4px;
-            font-weight: bold;
-        }
-
-        /* Message Log */
-        #log-box {
-            height: 90px;
-            background-color: #2b2b2b;
-            color: #ffffff;
-            padding: 12px 16px;
-            font-size: 0.95rem;
-            line-height: 1.4;
-            border-bottom: 4px solid #303030;
-            overflow-y: auto;
-            white-space: pre-wrap;
-        }
-
-        /* Control Area */
-        #controls {
-            padding: 15px;
-            background-color: #f0f0f0;
-            min-height: 160px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .btn-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        button {
-            padding: 12px 8px;
-            font-size: 1rem;
-            font-weight: bold;
-            background-color: #ffffff;
-            border: 3px solid #303030;
-            border-radius: 6px;
-            cursor: pointer;
-            box-shadow: 2px 2px 0px #303030;
-            transition: all 0.1s ease;
-        }
-
-        button:hover:not(:disabled) {
-            background-color: #e2e2e2;
-            transform: translate(-1px, -1px);
-            box-shadow: 3px 3px 0px #303030;
-        }
-
-        button:active:not(:disabled) {
-            transform: translate(1px, 1px);
-            box-shadow: 1px 1px 0px #303030;
-        }
-
-        button:disabled {
-            background-color: #cccccc;
-            color: #666666;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        .input-group {
-            display: flex;
-            gap: 10px;
-        }
-
-        input[type="text"] {
-            flex: 1;
-            padding: 10px;
-            font-size: 1rem;
-            border: 3px solid #303030;
-            border-radius: 6px;
-            outline: none;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포켓몬 로그라이크</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'DungGeunMo','Courier New',monospace}
+body{background:#202020;color:#101010;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px}
+#game-container{width:100%;max-width:600px;background:#f8f8f8;border:4px solid #303030;border-radius:12px;overflow:hidden}
+header{background:#cc0000;color:white;text-align:center;padding:15px;font-size:1.3rem;font-weight:bold}
+#floor-display{background:#303030;color:white;text-align:center;padding:10px;font-weight:bold}
+#screen{padding:20px;background:linear-gradient(#e0f7fa,#fff);min-height:250px;display:flex;flex-direction:column;justify-content:space-between;border-bottom:4px solid #303030;gap:20px}
+.status-box{background:#f8f9fa;border:3px solid #303030;border-radius:8px;padding:10px 15px;width:75%;box-shadow:3px 3px 0 #888}
+.opponent{align-self:flex-start}.player{align-self:flex-end}
+.pokemon-info{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:6px;gap:8px}
+.hp-bar-outer{width:100%;height:16px;background:#e0e0e0;border:2px solid #303030;border-radius:8px;overflow:hidden}
+.hp-bar-inner{height:100%;width:100%;background:#4caf50;transition:width .3s}
+.hp-text{text-align:right;font-size:.85rem;margin-top:4px;font-weight:bold}
+#log-box{min-height:100px;max-height:130px;background:#2b2b2b;color:white;padding:12px 16px;font-size:.95rem;line-height:1.5;border-bottom:4px solid #303030;overflow-y:auto;white-space:pre-wrap}
+#info{padding:10px;background:#e9e9e9;border-bottom:2px solid #333;font-size:.9rem;line-height:1.6}
+#controls{padding:15px;background:#f0f0f0;min-height:150px}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{padding:12px 8px;font-size:1rem;font-weight:bold;background:white;border:3px solid #303030;border-radius:6px;cursor:pointer;box-shadow:2px 2px 0 #303030}
+button:active:not(:disabled){transform:translate(1px,1px);box-shadow:none}
+button:disabled{background:#ccc;color:#777;cursor:not-allowed}
+input{width:100%;padding:12px;font-size:1rem;border:3px solid #303030;border-radius:6px}
+.hidden{display:none!important}
+.full{grid-column:span 2}
+.small{font-size:.8rem;color:#555}
+.save-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:#ddd}
+.save-controls button{font-size:.85rem;padding:9px 5px}
+#save-status{text-align:center;background:#eee;padding:6px;font-size:.8rem;color:#333}
+</style>
 </head>
 <body>
-
 <div id="game-container">
-    <header>POKÉMON BATTLE</header>
+<header>⚡ POKÉMON ROGUELIKE ⚡</header>
+<div id="floor-display">🏰 준비 중</div>
 
-    <!-- 배틀 화면 -->
-    <div id="screen">
-        <!-- 상대 포켓몬 정보 -->
-        <div class="status-box opponent">
-            <div class="pokemon-info">
-                <span id="opp-name">야생 포켓몬</span>
-                <span id="opp-level">Lv.50</span>
-            </div>
-            <div class="hp-bar-outer">
-                <div id="opp-hp-bar" class="hp-bar-inner"></div>
-            </div>
-            <div class="hp-text" id="opp-hp-text">--/--</div>
-        </div>
+<div id="screen">
+<div class="status-box opponent">
+<div class="pokemon-info"><span id="opp-name">야생 포켓몬</span><span id="opp-level">Lv.?</span></div>
+<div class="hp-bar-outer"><div id="opp-hp-bar" class="hp-bar-inner"></div></div>
+<div class="hp-text" id="opp-hp-text">--/--</div>
+</div>
 
-        <!-- 플레이어 포켓몬 정보 -->
-        <div class="status-box player">
-            <div class="pokemon-info">
-                <span id="player-pkmn-name">내 포켓몬</span>
-                <span id="player-level">Lv.50</span>
-            </div>
-            <div class="hp-bar-outer">
-                <div id="player-hp-bar" class="hp-bar-inner"></div>
-            </div>
-            <div class="hp-text" id="player-hp-text">--/--</div>
-        </div>
-    </div>
+<div class="status-box player">
+<div class="pokemon-info"><span id="player-pkmn-name">내 포켓몬</span><span id="player-level">Lv.?</span></div>
+<div class="hp-bar-outer"><div id="player-hp-bar" class="hp-bar-inner"></div></div>
+<div class="hp-text" id="player-hp-text">--/--</div>
+</div>
+</div>
 
-    <!-- 로그 출력창 -->
-    <div id="log-box">게임 시작을 위해 이름을 입력해주세요.</div>
+<div id="info">🎒 아이템: 준비 중</div>
+<div id="log-box">이름을 입력하고 모험을 시작하세요!</div>
 
-    <!-- 컨트롤 버튼 및 입력 영역 -->
-    <div id="controls">
-        <!-- 1. 이름 입력 화면 -->
-        <div id="setup-name" class="input-group">
-            <input type="text" id="player-name-input" placeholder="주인공 이름 (기본값: 카이)" maxlength="10">
-            <button onclick="submitName()">확인</button>
-        </div>
+<div id="save-status">💾 저장 데이터 확인 중...</div>
 
-        <!-- 2. 스타팅 선택 화면 -->
-        <div id="setup-starter" class="btn-grid hidden">
-            <button onclick="selectStarter(1)">이상해씨 (풀)</button>
-            <button onclick="selectStarter(4)">파이리 (불꽃)</button>
-            <button onclick="selectStarter(7)">꼬부기 (물)</button>
-            <button onclick="selectStarter(25)">피카츄 (전기)</button>
-        </div>
+<div class="save-controls">
+<button onclick="manualSave()">💾 수동 저장</button>
+<button onclick="resetSave()">🗑️ 세이브 리셋</button>
+</div>
 
-        <!-- 3. 행동 선택 화면 -->
-        <div id="action-menu" class="btn-grid hidden">
-            <button onclick="showMoveMenu()">1. 싸운다</button>
-            <button onclick="runAway()">2. 도망친다</button>
-        </div>
+<div id="controls">
+<div id="setup-name" class="btn-grid">
+<input id="player-name-input" class="full" maxlength="10" placeholder="주인공 이름 (기본값: 카이)">
+<button class="full" onclick="submitName()">모험 시작</button>
+</div>
 
-        <!-- 4. 기술 선택 화면 -->
-        <div id="move-menu" class="btn-grid hidden">
-            <button id="move-btn-0" onclick="playerAttack(0)">-</button>
-            <button id="move-btn-1" onclick="playerAttack(1)">-</button>
-            <button id="move-btn-2" onclick="playerAttack(2)">-</button>
-            <button id="move-btn-3" onclick="playerAttack(3)">-</button>
-        </div>
+<div id="setup-starter" class="btn-grid hidden">
+<button onclick="selectStarter(1)">이상해씨 🌱</button>
+<button onclick="selectStarter(4)">파이리 🔥</button>
+<button onclick="selectStarter(7)">꼬부기 💧</button>
+<button onclick="selectStarter(25)">피카츄 ⚡</button>
+</div>
 
-        <!-- 5. 재시작 화면 -->
-        <div id="restart-menu" class="btn-grid hidden">
-            <button style="grid-column: span 2;" onclick="restartGame()">다시 도전하기</button>
-        </div>
-    </div>
+<div id="action-menu" class="btn-grid hidden">
+<button onclick="showMoveMenu()">⚔️ 싸운다</button>
+<button onclick="catchPokemon()">🎯 포획하기</button>
+<button onclick="useItem()">🎒 아이템</button>
+<button onclick="showParty()">📋 포켓몬 목록</button>
+<button class="full" onclick="runAway()">🏃 도망치기</button>
+</div>
+
+<div id="move-menu" class="btn-grid hidden">
+<button id="move-btn-0" onclick="playerAttack(0)">-</button>
+<button id="move-btn-1" onclick="playerAttack(1)">-</button>
+<button id="move-btn-2" onclick="playerAttack(2)">-</button>
+<button id="move-btn-3" onclick="playerAttack(3)">-</button>
+<button class="full" onclick="showSection('action-menu')">뒤로</button>
+</div>
+
+<div id="restart-menu" class="btn-grid hidden">
+<button class="full" onclick="restartGame()">다시 도전하기</button>
+</div>
+</div>
 </div>
 
 <script>
-// --- 데이터 세팅 ---
-const TYPE_CHART = {
-    "노말": {"바위": 0.5, "고스트": 0.0, "강철": 0.5},
-    "불꽃": {"불꽃": 0.5, "물": 0.5, "풀": 2.0, "얼음": 2.0, "벌레": 2.0, "바위": 0.5, "드래곤": 0.5},
-    "물": {"불꽃": 2.0, "물": 0.5, "풀": 0.5, "땅": 2.0, "바위": 2.0, "드래곤": 0.5},
-    "풀": {"불꽃": 0.5, "물": 2.0, "풀": 0.5, "독": 0.5, "비행": 0.5, "벌레": 0.5, "땅": 2.0, "바위": 2.0, "드래곤": 0.5},
-    "전기": {"물": 2.0, "풀": 0.5, "전기": 0.5, "땅": 0.0, "비행": 2.0, "드래곤": 0.5},
-    "얼음": {"불꽃": 0.5, "물": 0.5, "풀": 2.0, "얼음": 0.5, "땅": 2.0, "비행": 2.0, "드래곤": 2.0},
-    "격투": {"노말": 2.0, "얼음": 2.0, "독": 0.5, "비행": 0.5, "에스퍼": 0.5, "벌레": 0.5, "바위": 2.0, "고스트": 0.0},
-    "독": {"풀": 2.0, "독": 0.5, "땅": 0.5, "바위": 0.5, "고스트": 0.5},
-    "땅": {"불꽃": 2.0, "전기": 2.0, "풀": 0.5, "독": 2.0, "벌레": 0.5, "비행": 0.0, "바위": 2.0},
-    "비행": {"전기": 0.5, "풀": 2.0, "격투": 2.0, "벌레": 2.0, "바위": 0.5},
-    "에스퍼": {"격투": 2.0, "독": 2.0, "에스퍼": 0.5},
-    "벌레": {"불꽃": 0.5, "풀": 2.0, "격투": 0.5, "독": 0.5, "비행": 0.5, "에스퍼": 2.0, "고스트": 0.5},
-    "바위": {"불꽃": 2.0, "얼음": 2.0, "격투": 0.5, "땅": 0.5, "비행": 2.0, "벌레": 2.0},
-    "고스트": {"노말": 0.0, "에스퍼": 2.0, "고스트": 2.0},
-    "드래곤": {"드래곤": 2.0}
+// ===================================
+// 포켓몬 1세대 도감
+// [이름, 타입1, 타입2, HP, 공격, 방어]
+// ===================================
+var POKEMON_DEX = {
+1:["이상해씨","풀","독",45,49,49],2:["이상해풀","풀","독",60,62,63],3:["이상해꽃","풀","독",80,82,83],
+4:["파이리","불꽃",null,39,52,43],5:["리자드","불꽃",null,58,64,58],6:["리자몽","불꽃","비행",78,84,78],
+7:["꼬부기","물",null,44,48,65],8:["어니부기","물",null,59,63,80],9:["거북왕","물",null,79,83,100],
+10:["캐터피","벌레",null,45,30,35],11:["단데기","벌레",null,50,20,55],12:["버터플","벌레","비행",60,45,50],
+13:["뿔충이","벌레","독",40,35,30],14:["딱충이","벌레","독",45,25,50],15:["독침붕","벌레","독",65,90,40],
+16:["구구","노말","비행",40,45,40],17:["피죤","노말","비행",63,60,55],18:["피죤투","노말","비행",83,80,75],
+19:["꼬렛","노말",null,30,56,35],20:["레트라","노말",null,55,81,60],21:["깨비참","노말","비행",40,60,30],
+22:["깨비드릴조","노말","비행",65,90,65],23:["아보","독",null,35,60,44],24:["아보크","독",null,60,95,69],
+25:["피카츄","전기",null,35,55,40],26:["라이츄","전기",null,60,90,55],27:["모래두지","땅",null,50,75,85],
+28:["고지","땅",null,75,100,110],29:["니드런♀","독",null,55,47,52],30:["니드리나","독",null,70,62,67],
+31:["니드퀸","독","땅",90,92,87],32:["니드런♂","독",null,46,57,40],33:["니드리노","독",null,61,72,57],
+34:["니드킹","독","땅",81,102,77],35:["삐삐","노말",null,70,45,48],36:["픽시","노말",null,95,70,73],
+37:["식스테일","불꽃",null,38,41,40],38:["나인테일","불꽃",null,73,76,75],39:["푸린","노말",null,115,45,20],
+40:["푸크린","노말",null,140,70,45],41:["주뱃","독","비행",40,45,35],42:["골뱃","독","비행",75,80,70],
+43:["뚜벅쵸","풀","독",45,50,55],44:["냄새꼬","풀","독",60,65,70],45:["라플레시아","풀","독",75,80,85],
+46:["파라스","벌레","풀",35,70,55],47:["파라섹트","벌레","풀",60,95,80],48:["콘팡","벌레","독",60,55,50],
+49:["도나리","벌레","독",70,65,60],50:["디그다","땅",null,10,55,25],51:["닥트리오","땅",null,35,100,50],
+52:["나옹","노말",null,40,45,35],53:["페르시온","노말",null,65,70,60],54:["고라파덕","물",null,50,52,48],
+55:["골덕","물",null,80,82,78],56:["망키","격투",null,40,80,35],57:["성원숭","격투",null,65,105,60],
+58:["가디","불꽃",null,55,70,45],59:["윈디","불꽃",null,90,110,80],60:["발챙이","물",null,40,50,40],
+61:["슈륙챙이","물",null,65,65,65],62:["강챙이","물","격투",90,95,95],63:["캐이시","에스퍼",null,25,20,15],
+64:["윤겔라","에스퍼",null,40,35,30],65:["후딘","에스퍼",null,55,50,45],66:["알통몬","격투",null,70,80,50],
+67:["근육몬","격투",null,80,100,70],68:["괴력몬","격투",null,90,130,80],69:["모다피","풀","독",50,75,35],
+70:["우츠동","풀","독",65,90,50],71:["우츠보트","풀","독",80,105,65],72:["왕눈해","물","독",40,40,35],
+73:["독파리","물","독",80,70,65],74:["꼬마돌","바위","땅",40,80,100],75:["데구리","바위","땅",55,95,115],
+76:["딱구리","바위","땅",80,120,130],77:["포니타","불꽃",null,50,85,55],78:["날쌩마","불꽃",null,65,100,70],
+79:["야돈","물","에스퍼",90,65,65],80:["야도란","물","에스퍼",95,75,110],81:["코일","전기",null,25,35,70],
+82:["레어코일","전기",null,50,60,95],83:["파오리","노말","비행",52,90,55],84:["두두","노말","비행",35,85,45],
+85:["두트리오","노말","비행",60,110,70],86:["쥬쥬","물",null,65,45,70],87:["쥬레곤","물","얼음",90,70,80],
+88:["질퍽이","독",null,80,80,50],89:["질뻐기","독",null,105,105,75],90:["셀러","물",null,30,65,100],
+91:["파르셀","물","얼음",50,95,180],92:["고오스","고스트","독",30,35,30],93:["고우스트","고스트","독",45,50,45],
+94:["팬텀","고스트","독",60,65,60],95:["롱스톤","바위","땅",35,45,160],96:["슬리프","에스퍼",null,60,48,45],
+97:["슬리퍼","에스퍼",null,85,73,70],98:["크랩","물",null,30,105,90],99:["킹크랩","물",null,55,130,115],
+100:["찌리리공","전기",null,40,30,50],101:["붐볼","전기",null,60,50,70],102:["아라리","풀","에스퍼",60,40,80],
+103:["나시","풀","에스퍼",95,95,85],104:["탕구리","땅",null,50,50,95],105:["텅구리","땅",null,60,80,110],
+106:["시라소몬","격투",null,50,120,53],107:["홍수몬","격투",null,50,105,79],108:["내루미","노말",null,90,55,75],
+109:["또가스","독",null,40,65,95],110:["또도가스","독",null,65,90,120],111:["뿔카노","땅","바위",80,85,95],
+112:["코뿌리","땅","바위",105,130,120],113:["럭키","노말",null,250,5,5],114:["덩쿠리","풀",null,65,55,115],
+115:["캥카","노말",null,105,95,80],116:["쏘드라","물",null,30,65,70],117:["시드라","물",null,55,95,95],
+118:["콘치","물",null,45,67,60],119:["왕콘치","물",null,80,92,65],120:["별가사리","물",null,30,45,55],
+121:["아쿠스타","물","에스퍼",60,75,85],122:["마임맨","에스퍼",null,40,45,65],123:["스라크","벌레","비행",70,110,80],
+124:["루주라","얼음","에스퍼",65,50,35],125:["에레브","전기",null,65,83,57],126:["마그마","불꽃",null,65,95,57],
+127:["쁘사이저","벌레",null,65,125,100],128:["켄타로스","노말",null,75,100,95],129:["잉어킹","물",null,20,10,55],
+130:["갸라도스","물","비행",95,125,79],131:["라프라스","물","얼음",130,85,80],132:["메타몽","노말",null,48,48,48],
+133:["이브이","노말",null,55,55,50],134:["샤미드","물",null,130,65,60],135:["쥬피썬더","전기",null,65,65,60],
+136:["부스터","불꽃",null,65,130,110],137:["폴리곤","노말",null,65,60,70],138:["암나이트","바위","물",35,60,100],
+139:["암스타","바위","물",70,60,125],140:["투구","바위","물",30,80,90],141:["투구푸스","바위","물",60,115,105],
+142:["프테라","바위","비행",80,105,65],143:["잠만보","노말",null,160,110,65],144:["프리져","얼음","비행",90,85,100],
+145:["썬더","전기","비행",90,90,85],146:["파이어","불꽃","비행",90,100,90],147:["미뇽","드래곤",null,41,64,45],
+148:["신뇽","드래곤",null,61,84,65],149:["망나뇽","드래곤","비행",91,134,95],150:["뮤츠","에스퍼",null,106,110,90],
+151:["뮤","에스퍼",null,100,100,100]
 };
 
-const POKEMON_DEX = {
-    1: ["이상해씨", "풀", "독", 45, 49, 49], 2: ["이상해풀", "풀", "독", 60, 62, 63], 3: ["이상해꽃", "풀", "독", 80, 82, 83],
-    4: ["파이리", "불꽃", null, 39, 52, 43], 5: ["리자드", "불꽃", null, 58, 64, 58], 6: ["리자몽", "불꽃", "비행", 78, 84, 78],
-    7: ["꼬부기", "물", null, 44, 48, 65], 8: ["어니부기", "물", null, 59, 63, 80], 9: ["거북왕", "물", null, 79, 83, 100],
-    10: ["캐터피", "벌레", null, 45, 30, 35], 11: ["단데기", "벌레", null, 50, 20, 55], 12: ["버터플", "벌레", "비행", 60, 45, 50],
-    13: ["뿔충이", "벌레", "독", 40, 35, 30], 14: ["딱충이", "벌레", "독", 45, 25, 50], 15: ["독침붕", "벌레", "독", 65, 90, 40],
-    16: ["구구", "노말", "비행", 40, 45, 40], 17: ["피죤", "노말", "비행", 63, 60, 55], 18: ["피죤투", "노말", "비행", 83, 80, 75],
-    19: ["꼬렛", "노말", null, 30, 56, 35], 20: ["레트라", "노말", null, 55, 81, 60], 21: ["깨비참", "노말", "비행", 40, 60, 30],
-    22: ["깨비드릴조", "노말", "비행", 65, 90, 65], 23: ["아보", "독", null, 35, 60, 44], 24: ["아보크", "독", null, 60, 95, 69],
-    25: ["피카츄", "전기", null, 35, 55, 40], 26: ["라이츄", "전기", null, 60, 90, 55], 27: ["모래두지", "땅", null, 50, 75, 85],
-    28: ["고지", "땅", null, 75, 100, 110], 29: ["니드런♀", "독", null, 55, 47, 52], 30: ["니드리나", "독", null, 70, 62, 67],
-    31: ["니드퀸", "독", "땅", 90, 92, 87], 32: ["니드런♂", "독", null, 46, 57, 40], 33: ["니드리노", "독", null, 61, 72, 57],
-    34: ["니드킹", "독", "땅", 81, 102, 77], 35: ["삐삐", "노말", null, 70, 45, 48], 36: ["픽시", "노말", null, 95, 70, 73],
-    37: ["식식이", "불꽃", null, 38, 41, 40], 38: ["나인테일", "불꽃", null, 73, 76, 75], 39: ["푸린", "노말", null, 115, 45, 20],
-    40: ["푸크린", "노말", null, 140, 70, 45], 41: ["주뱃", "독", "비행", 40, 45, 35], 42: ["골뱃", "독", "비행", 75, 80, 70],
-    43: ["뚜벅쵸", "풀", "독", 45, 50, 55], 44: ["냄새꼬", "풀", "독", 60, 65, 70], 45: ["라플레시아", "풀", "독", 75, 80, 85],
-    46: ["파라스", "벌레", "풀", 35, 70, 55], 47: ["파라섹트", "벌레", "풀", 60, 95, 80], 48: ["콘팡", "벌레", "독", 60, 55, 50],
-    49: ["도나리", "벌레", "독", 70, 65, 60], 50: ["디그다", "땅", null, 10, 55, 25], 51: ["닥트리오", "땅", null, 35, 100, 50],
-    52: ["나옹", "노말", null, 40, 45, 35], 53: ["페르시온", "노말", null, 65, 70, 60], 54: ["고라파덕", "물", null, 50, 52, 48],
-    55: ["골덕", "물", null, 80, 82, 78], 56: ["망키", "격투", null, 40, 80, 35], 57: ["성원숭", "격투", null, 65, 105, 60],
-    58: ["가디", "불꽃", null, 55, 70, 45], 59: ["윈디", "불꽃", null, 90, 110, 80], 60: ["발챙이", "물", null, 40, 50, 40],
-    61: ["슈륙챙이", "물", null, 65, 65, 65], 62: ["강챙이", "물", "격투", 90, 95, 95], 63: ["캐이시", "에스퍼", null, 25, 20, 15],
-    64: ["윤겔라", "에스퍼", null, 40, 35, 30], 65: ["후딘", "에스퍼", null, 55, 50, 45], 66: ["알통몬", "격투", null, 70, 80, 50],
-    67: ["근육몬", "격투", null, 80, 100, 70], 68: ["괴력몬", "격투", null, 90, 130, 80], 69: ["모다피", "풀", "독", 50, 75, 35],
-    70: ["우츠동", "풀", "독", 65, 90, 50], 71: ["우츠보트", "풀", "독", 80, 105, 65], 72: ["왕눈해", "물", "독", 40, 40, 35],
-    73: ["독파리", "물", "독", 80, 70, 65], 74: ["꼬마돌", "바위", "땅", 40, 80, 100], 75: ["데구리", "바위", "땅", 55, 95, 115],
-    76: ["딱구리", "바위", "땅", 80, 120, 130], 77: ["포니타", "불꽃", null, 50, 85, 55], 78: ["날쌩마", "불꽃", null, 65, 100, 70],
-    79: ["야돈", "물", "에스퍼", 90, 65, 65], 80: ["야도란", "물", "에스퍼", 95, 75, 110], 81: ["코일", "전기", null, 25, 35, 70],
-    82: ["레어코일", "전기", null, 50, 60, 95], 83: ["파오리", "노말", "비행", 52, 90, 55], 84: ["두두", "노말", "비행", 35, 85, 45],
-    85: ["두트리오", "노말", "비행", 60, 110, 70], 86: ["쥬쥬", "물", null, 65, 45, 70], 87: ["쥬레곤", "물", "얼음", 90, 70, 80],
-    88: ["질퍽이", "독", null, 80, 80, 50], 89: ["질뻐기", "독", null, 105, 105, 75], 90: ["셀러", "물", null, 30, 65, 100],
-    91: ["파르셀", "물", "얼음", 50, 95, 180], 92: ["고스통", "고스트", "독", 30, 35, 30], 93: ["고스트", "고스트", "독", 45, 50, 45],
-    94: ["팬텀", "고스트", "독", 60, 65, 60], 95: ["롱스톤", "바위", "땅", 35, 45, 160], 96: ["슬리프", "에스퍼", null, 60, 48, 45],
-    97: ["슬리퍼", "에스퍼", null, 85, 73, 70], 98: ["크랩", "물", null, 30, 105, 90], 99: ["킹크랩", "물", null, 55, 130, 115],
-    100: ["찌리리공", "전기", null, 40, 30, 50], 101: ["붐볼", "전기", null, 60, 50, 70], 102: ["아라리", "풀", "에스퍼", 60, 40, 80],
-    103: ["나시", "풀", "에스퍼", 95, 95, 85], 104: ["탕구리", "땅", null, 50, 50, 95], 105: ["텅구리", "땅", null, 60, 80, 110],
-    106: ["시라소몬", "격투", null, 50, 120, 53], 107: ["홍수몬", "격투", null, 50, 105, 79], 108: ["내루미", "노말", null, 90, 55, 75],
-    109: ["또가스", "독", null, 40, 65, 95], 110: ["또도가스", "독", null, 65, 90, 120], 111: ["뿔카노", "땅", "바위", 80, 85, 95],
-    112: ["코뿔소", "땅", "바위", 105, 130, 120], 113: ["럭키", "노말", null, 250, 5, 5], 114: ["덩쿠리", "풀", null, 65, 55, 115],
-    115: ["캥카", "노말", null, 105, 95, 80], 116: ["쏘드라", "물", null, 30, 65, 70], 117: ["시드라", "물", null, 55, 95, 95],
-    118: ["콘치", "물", null, 45, 67, 60], 119: ["왕콘치", "물", null, 80, 92, 65], 120: ["별가사리", "물", null, 30, 45, 55],
-    121: ["아쿠스타", "물", "에스퍼", 60, 75, 85], 122: ["마임맨", "에스퍼", null, 40, 45, 65], 123: ["스라크", "벌레", "비행", 70, 110, 80],
-    124: ["루주라", "얼음", "에스퍼", 65, 50, 35], 125: ["에레브", "전기", null, 65, 83, 57], 126: ["마그마", "불꽃", null, 65, 95, 57],
-    127: ["쁘사이저", "벌레", null, 65, 125, 100], 128: ["켄타로스", "노말", null, 75, 100, 95], 129: ["잉어킹", "물", null, 20, 10, 55],
-    130: ["갸라도스", "물", "비행", 95, 125, 79], 131: ["라프라스", "물", "얼음", 130, 85, 80], 132: ["메타몽", "노말", null, 48, 48, 48],
-    133: ["이브이", "노말", null, 55, 55, 50], 134: ["샤미드", "물", null, 130, 65, 60], 135: ["쥬피썬더", "전기", null, 65, 65, 60],
-    136: ["부스터", "불꽃", null, 65, 130, 110], 137: ["폴리곤", "노말", null, 65, 60, 70], 138: ["암나이트", "바위", "물", 35, 60, 100],
-    139: ["암스타", "바위", "물", 70, 60, 125], 140: ["투구", "바위", "물", 30, 80, 90], 141: ["투구푸스", "바위", "물", 60, 115, 105],
-    142: ["프테라", "바위", "비행", 80, 105, 65], 143: ["잠만보", "노말", null, 160, 110, 65], 144: ["프리ザー", "얼음", "비행", 90, 85, 100],
-    145: ["썬더", "전기", "비행", 90, 90, 85], 146: ["파이어", "불꽃", "비행", 90, 100, 90], 147: ["미뇽", "드래곤", null, 41, 64, 45],
-    148: ["신뇽", "드래곤", null, 61, 84, 65], 149: ["망나뇽", "드래곤", "비행", 91, 134, 95], 150: ["뮤츠", "에스퍼", null, 106, 110, 90],
-    151: ["뮤", "에스퍼", null, 100, 100, 100]
+// ===================================
+// 타입 상성표
+// ===================================
+var TYPE_CHART={
+"노말":{"바위":0.5,"고스트":0,"강철":0.5},
+"불꽃":{"불꽃":0.5,"물":0.5,"풀":2,"얼음":2,"벌레":2,"바위":0.5,"드래곤":0.5},
+"물":{"불꽃":2,"물":0.5,"풀":0.5,"땅":2,"바위":2,"드래곤":0.5},
+"풀":{"불꽃":0.5,"물":2,"풀":0.5,"독":0.5,"비행":0.5,"벌레":0.5,"땅":2,"바위":2,"드래곤":0.5},
+"전기":{"물":2,"풀":0.5,"전기":0.5,"땅":0,"비행":2,"드래곤":0.5},
+"얼음":{"불꽃":0.5,"물":0.5,"풀":2,"얼음":0.5,"땅":2,"비행":2,"드래곤":2},
+"격투":{"노말":2,"얼음":2,"독":0.5,"비행":0.5,"에스퍼":0.5,"벌레":0.5,"바위":2,"고스트":0},
+"독":{"풀":2,"독":0.5,"땅":0.5,"바위":0.5,"고스트":0.5},
+"땅":{"불꽃":2,"전기":2,"풀":0.5,"독":2,"벌레":0.5,"비행":0,"바위":2},
+"비행":{"전기":0.5,"풀":2,"격투":2,"벌레":2,"바위":0.5},
+"에스퍼":{"격투":2,"독":2,"에스퍼":0.5},
+"벌레":{"불꽃":0.5,"풀":2,"격투":0.5,"독":0.5,"비행":0.5,"에스퍼":2,"고스트":0.5},
+"바위":{"불꽃":2,"얼음":2,"격투":0.5,"땅":0.5,"비행":2,"벌레":2},
+"고스트":{"노말":0,"에스퍼":2,"고스트":2},
+"드래곤":{"드래곤":2}
 };
 
-const MOVES = {
-    "몸통박치기": ["노말", 40], "할퀴기": ["노말", 40], "전광석화": ["노말", 40], "베어가르기": ["노말", 70], "파괴광선": ["노말", 150],
-    "불꽃세례": ["불꽃", 40], "화염방사": ["불꽃", 90], "물대포": ["물", 40], "하이드로펌프": ["물", 110], "물기": ["노말", 60],
-    "덩굴채찍": ["풀", 45], "잎날가르기": ["풀", 55], "솔라빔": ["풀", 120], "전기쇼크": ["전기", 40], "10만볼트": ["전기", 90],
-    "사이코키네시스": ["에스퍼", 90], "섀도볼": ["고스트", 80], "오물폭탄": ["독", 90], "지진": ["땅", 100], "스톤샤워": ["바위", 75],
-    "냉동빔": ["얼음", 90], "공격": ["노말", 35]
+// ===================================
+// 기술 데이터
+// ===================================
+var MOVES={
+"몸통박치기":["노말",40],"할퀴기":["노말",40],
+"전광석화":["노말",40],"베어가르기":["노말",70],
+"파괴광선":["노말",150],"불꽃세례":["불꽃",40],
+"화염방사":["불꽃",90],"물대포":["물",40],
+"하이드로펌프":["물",110],"물기":["노말",60],
+"덩굴채찍":["풀",45],"잎날가르기":["풀",55],
+"솔라빔":["풀",120],"전기쇼크":["전기",40],
+"10만볼트":["전기",90],"사이코키네시스":["에스퍼",90],
+"섀도볼":["고스트",80],"오물폭탄":["독",90],
+"지진":["땅",100],"스톤샤워":["바위",75],
+"냉동빔":["얼음",90],"공격":["노말",35],
+"바람일으키기":["비행",40],"벌레먹기":["벌레",40],
+"안다리걸기":["격투",50]
 };
 
-// --- 포켓몬 클래스 ---
-class Pokemon {
-    constructor(dexNo, level = 50) {
-        const data = POKEMON_DEX[dexNo];
-        this.dexNo = dexNo;
-        this.name = data[0];
-        this.type1 = data[1];
-        this.type2 = data[2];
-        this.level = level;
-        
-        this.maxHp = Math.floor((data[3] * 2 * level) / 100) + level + 10;
-        this.hp = this.maxHp;
-        this.attack = Math.floor((data[4] * 2 * level) / 100) + 5;
-        this.defense = Math.floor((data[5] * 2 * level) / 100) + 5;
-        
-        this.moves = this.assignMoves();
-    }
-
-    assignMoves() {
-        const assigned = {};
-        for (const [moveName, moveData] of Object.entries(MOVES)) {
-            const mType = moveData[0];
-            if (mType === this.type1 || mType === this.type2) {
-                assigned[moveName] = moveData;
-            }
-            if (Object.keys(assigned).length >= 2) break;
-        }
-
-        const defaultMoves = ["몸통박치기", "전광석화", "베어가르기"];
-        for (const m of defaultMoves) {
-            if (Object.keys(assigned).length < 4 && !assigned[m]) {
-                assigned[m] = MOVES[m];
-            }
-        }
-        return assigned;
-    }
-
-    isFainted() {
-        return this.hp <= 0;
-    }
+// ===================================
+// 포켓몬 클래스
+// ===================================
+class Pokemon{
+constructor(dexNo,level){
+var d=POKEMON_DEX[dexNo];
+this.dexNo=dexNo;
+this.name=d[0];
+this.type1=d[1];
+this.type2=d[2];
+this.level=level||10;
+this.maxHp=Math.floor(d[3]*2*this.level/100)+this.level+10;
+this.hp=this.maxHp;
+this.attack=Math.floor(d[4]*2*this.level/100)+5;
+this.defense=Math.floor(d[5]*2*this.level/100)+5;
+this.moves=this.assignMoves();
+}
+assignMoves(){
+var assigned={};
+var preferred=[];
+for(var name in MOVES){
+var type=MOVES[name][0];
+if(type===this.type1||type===this.type2)preferred.push(name);
+}
+for(var i=0;i<preferred.length&&i<2;i++)assigned[preferred[i]]=MOVES[preferred[i]];
+var defaults=["몸통박치기","전광석화","베어가르기","공격"];
+for(var j=0;j<defaults.length;j++){
+if(Object.keys(assigned).length>=4)break;
+if(!assigned[defaults[j]])assigned[defaults[j]]=MOVES[defaults[j]];
+}
+return assigned;
+}
+isFainted(){return this.hp<=0;}
 }
 
-// --- 게임 관리 변수 ---
-let playerName = "카이";
-let playerPkmn = null;
-let oppPkmn = null;
-let isProcessing = false;
+// ===================================
+// 게임 변수
+// ===================================
+var SAVE_KEY="pokemon_roguelike_save_v1";
 
-// --- UI 제어 함수 ---
-function log(msg) {
-    const logBox = document.getElementById("log-box");
-    logBox.innerText = msg;
-    logBox.scrollTop = logBox.scrollHeight;
+var playerName="카이";
+var playerPkmn=null;
+var oppPkmn=null;
+var caughtPokemon=[];
+var floor=1;
+var isProcessing=false;
+var gameEnded=false;
+
+var inventory={
+"상처약":5,
+"좋은상처약":2,
+"이상한사탕":2,
+"몬스터볼":10,
+"슈퍼볼":2,
+"하이퍼볼":0,
+"마스터볼":0
+};
+
+var itemNames=["상처약","좋은상처약","이상한사탕","몬스터볼","슈퍼볼","하이퍼볼","마스터볼"];
+
+function log(msg){
+var box=document.getElementById("log-box");
+box.innerText=msg;
+box.scrollTop=box.scrollHeight;
 }
 
-function updateStatus() {
-    // 플레이어 스탯 갱신
-    document.getElementById("player-pkmn-name").innerText = playerPkmn.name;
-    document.getElementById("player-level").innerText = `Lv.${playerPkmn.level}`;
-    document.getElementById("player-hp-text").innerText = `${playerPkmn.hp}/${playerPkmn.maxHp}`;
-    
-    const playerHpPercent = Math.max(0, (playerPkmn.hp / playerPkmn.maxHp) * 100);
-    const playerBar = document.getElementById("player-hp-bar");
-    playerBar.style.width = `${playerHpPercent}%`;
-    playerBar.style.backgroundColor = getHpColor(playerHpPercent);
-
-    // 상대 스탯 갱신
-    document.getElementById("opp-name").innerText = oppPkmn.name;
-    document.getElementById("opp-level").innerText = `Lv.${oppPkmn.level}`;
-    document.getElementById("opp-hp-text").innerText = `${oppPkmn.hp}/${oppPkmn.maxHp}`;
-    
-    const oppHpPercent = Math.max(0, (oppPkmn.hp / oppPkmn.maxHp) * 100);
-    const oppBar = document.getElementById("opp-hp-bar");
-    oppBar.style.width = `${oppHpPercent}%`;
-    oppBar.style.backgroundColor = getHpColor(oppHpPercent);
+function delay(ms){
+return new Promise(function(resolve){setTimeout(resolve,ms);});
 }
 
-function getHpColor(percent) {
-    if (percent > 50) return "#4caf50";
-    if (percent > 20) return "#ff9800";
-    return "#f44336";
+function showSection(id){
+var sections=["setup-name","setup-starter","action-menu","move-menu","restart-menu"];
+sections.forEach(function(s){
+document.getElementById(s).classList.add("hidden");
+});
+if(id)document.getElementById(id).classList.remove("hidden");
 }
 
-function showSection(id) {
-    document.getElementById("setup-name").classList.add("hidden");
-    document.getElementById("setup-starter").classList.add("hidden");
-    document.getElementById("action-menu").classList.add("hidden");
-    document.getElementById("move-menu").classList.add("hidden");
-    document.getElementById("restart-menu").classList.add("hidden");
-
-    if (id) {
-        document.getElementById(id).classList.remove("hidden");
-    }
+function getHpColor(p){
+if(p>50)return "#4caf50";
+if(p>20)return "#ff9800";
+return "#f44336";
 }
 
-function delay(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+// ===================================
+// 세이브 시스템
+// ===================================
+function serializePokemon(p){
+if(!p)return null;
+return {
+dexNo:p.dexNo,
+level:p.level,
+hp:p.hp,
+maxHp:p.maxHp,
+attack:p.attack,
+defense:p.defense,
+moves:p.moves
+};
 }
 
-// --- 게임 진행 흐름 ---
-function submitName() {
-    const input = document.getElementById("player-name-input").value.trim();
-    if (input) playerName = input;
-    
-    log(`반갑다, ${playerName}! 파트너 포켓몬을 선택하자.`);
-    showSection("setup-starter");
+function restorePokemon(data){
+if(!data||!POKEMON_DEX[data.dexNo])return null;
+
+var p=new Pokemon(
+Number(data.dexNo),
+Math.max(1,Math.min(100,Number(data.level)||1))
+);
+
+p.maxHp=Math.max(1,Number(data.maxHp)||p.maxHp);
+p.hp=Math.max(0,Math.min(p.maxHp,Number(data.hp)||0));
+p.attack=Math.max(1,Number(data.attack)||p.attack);
+p.defense=Math.max(1,Number(data.defense)||p.defense);
+
+// 기술 데이터 검증
+if(data.moves&&typeof data.moves==="object"){
+var validMoves={};
+Object.keys(data.moves).forEach(function(name){
+if(MOVES[name]){
+validMoves[name]=MOVES[name];
+}
+});
+if(Object.keys(validMoves).length>0)p.moves=validMoves;
 }
 
-function selectStarter(dexNo) {
-    playerPkmn = new Pokemon(dexNo, 50);
-    
-    // 야생 포켓몬 생성
-    const wildDexNo = Math.floor(Math.random() * 151) + 1;
-    const wildLevel = Math.floor(Math.random() * 11) + 45; // 45~55
-    oppPkmn = new Pokemon(wildDexNo, wildLevel);
-
-    updateStatus();
-    log(`앗! 야생의 ${oppPkmn.name}(Lv.${oppPkmn.level})(이)가 나타났다!\n가라! ${playerPkmn.name}!`);
-    showSection("action-menu");
+return p;
 }
 
-function showMoveMenu() {
-    const moveKeys = Object.keys(playerPkmn.moves);
-    for (let i = 0; i < 4; i++) {
-        const btn = document.getElementById(`move-btn-${i}`);
-        if (i < moveKeys.length) {
-            const mName = moveKeys[i];
-            const [mType, mPow] = playerPkmn.moves[mName];
-            btn.innerText = `${mName}\n[${mType}] (${mPow})`;
-            btn.disabled = false;
-        } else {
-            btn.innerText = "-";
-            btn.disabled = true;
-        }
-    }
-    showSection("move-menu");
+function saveGame(){
+try{
+if(!playerPkmn)return false;
+
+var saveData={
+version:1,
+playerName:playerName,
+floor:floor,
+playerPkmn:serializePokemon(playerPkmn),
+oppPkmn:serializePokemon(oppPkmn),
+caughtPokemon:caughtPokemon.map(serializePokemon),
+inventory:inventory,
+gameEnded:gameEnded,
+savedAt:Date.now()
+};
+
+localStorage.setItem(SAVE_KEY,JSON.stringify(saveData));
+updateSaveStatus("💾 자동 저장 완료");
+return true;
+
+}catch(e){
+updateSaveStatus("⚠️ 저장 실패: 저장 공간을 확인하세요");
+return false;
+}
 }
 
-async function runAway() {
-    showSection(null);
-    log(`${playerName}(은)는 무사히 도망쳤다!`);
-    await delay(1500);
-    showSection("restart-menu");
+function loadGame(){
+try{
+var raw=localStorage.getItem(SAVE_KEY);
+if(!raw)return false;
+
+var data=JSON.parse(raw);
+if(!data||!data.playerPkmn)return false;
+
+var restoredPlayer=restorePokemon(data.playerPkmn);
+if(!restoredPlayer)return false;
+
+playerName=String(data.playerName||"카이").slice(0,10);
+floor=Math.max(1,Math.floor(Number(data.floor)||1));
+playerPkmn=restoredPlayer;
+oppPkmn=restorePokemon(data.oppPkmn);
+
+caughtPokemon=[];
+if(Array.isArray(data.caughtPokemon)){
+data.caughtPokemon.forEach(function(item){
+var p=restorePokemon(item);
+if(p)caughtPokemon.push(p);
+});
 }
 
-// --- 데미지 및 전투 계산 ---
-function calculateTypeEffectiveness(moveType, defender) {
-    let eff = 1.0;
-    if (TYPE_CHART[moveType]) {
-        if (defender.type1 && TYPE_CHART[moveType][defender.type1] !== undefined) {
-            eff *= TYPE_CHART[moveType][defender.type1];
-        }
-        if (defender.type2 && TYPE_CHART[moveType][defender.type2] !== undefined) {
-            eff *= TYPE_CHART[moveType][defender.type2];
-        }
-    }
-    return eff;
+if(caughtPokemon.length===0){
+caughtPokemon.push(playerPkmn);
 }
 
-function calculateDamage(attacker, defender, moveName) {
-    const [moveType, movePower] = attacker.moves[moveName];
-    
-    const stab = (moveType === attacker.type1 || moveType === attacker.type2) ? 1.5 : 1.0;
-    const typeEff = calculateTypeEffectiveness(moveType, defender);
-    
-    const isCritical = Math.random() < 0.10;
-    const critMult = isCritical ? 2.0 : 1.0;
-    
-    const levelFactor = (2 * attacker.level / 5) + 2;
-    const baseDmg = ((levelFactor * movePower * (attacker.attack / defender.defense)) / 50) + 2;
-    
-    const randomFactor = (Math.random() * (1.0 - 0.85)) + 0.85; // 0.85 ~ 1.0
-    const finalDamage = Math.floor(baseDmg * stab * typeEff * critMult * randomFactor);
-    
-    return { damage: finalDamage, typeEff, isCritical };
+// 현재 출전 포켓몬이 목록에 없으면 추가
+var hasPlayer=caughtPokemon.some(function(p){
+return p.dexNo===playerPkmn.dexNo&&p.level===playerPkmn.level;
+});
+if(!hasPlayer)caughtPokemon.unshift(playerPkmn);
+
+var defaults={
+"상처약":5,
+"좋은상처약":2,
+"이상한사탕":2,
+"몬스터볼":10,
+"슈퍼볼":2,
+"하이퍼볼":0,
+"마스터볼":0
+};
+
+inventory={};
+itemNames.forEach(function(name){
+var value=data.inventory&&Number(data.inventory[name]);
+inventory[name]=Number.isFinite(value)?Math.max(0,Math.floor(value)):defaults[name];
+});
+
+gameEnded=Boolean(data.gameEnded);
+isProcessing=false;
+
+return true;
+
+}catch(e){
+console.error("세이브 불러오기 실패:",e);
+return false;
+}
 }
 
-async function executeAttack(attacker, defender, moveName, isPlayer) {
-    const prefix = isPlayer ? `${playerName}의 ` : "야생의 ";
-    let msg = `▶ ${prefix}${attacker.name}의 ${moveName}!\n`;
-    log(msg);
-    await delay(800);
-
-    const { damage, typeEff, isCritical } = calculateDamage(attacker, defender, moveName);
-
-    if (typeEff >= 2.0) {
-        msg += "  효과는 굉장히 뛰어났다!\n";
-    } else if (typeEff > 0 && typeEff <= 0.5) {
-        msg += "  효과는 별로인 듯하다...\n";
-    } else if (typeEff === 0.0) {
-        msg += `  ${defender.name}에게는 전혀 효과가 없다!\n`;
-    }
-
-    if (isCritical && typeEff > 0) {
-        msg += "  급소에 맞았다! (치명타)\n";
-    }
-
-    defender.hp = Math.max(0, defender.hp - damage);
-    msg += `  ${defender.name}에게 ${damage} 데미지!`;
-    
-    log(msg);
-    updateStatus();
-    await delay(1200);
+function updateSaveStatus(message){
+var el=document.getElementById("save-status");
+if(el)el.innerText=message;
 }
 
-async function playerAttack(moveIndex) {
-    if (isProcessing) return;
-    isProcessing = true;
-    showSection(null);
-
-    const moveKeys = Object.keys(playerPkmn.moves);
-    const chosenMove = moveKeys[moveIndex];
-
-    // 1. 플레이어 공격
-    await executeAttack(playerPkmn, oppPkmn, chosenMove, true);
-
-    if (oppPkmn.isFainted()) {
-        log(`야생의 ${oppPkmn.name}(이)가 쓰러졌다!\n🏆 ${playerName}(이)가 배틀에서 승리했다!`);
-        showSection("restart-menu");
-        isProcessing = false;
-        return;
-    }
-
-    // 2. 상대 포켓몬 공격
-    const oppMoves = Object.keys(oppPkmn.moves);
-    const randomOppMove = oppMoves[Math.floor(Math.random() * oppMoves.length)];
-    await executeAttack(oppPkmn, playerPkmn, randomOppMove, false);
-
-    if (playerPkmn.isFainted()) {
-        log(`${playerPkmn.name}(이)가 쓰러졌다...\n💀 ${playerName}(은)는 눈앞이 캄캄해졌다!`);
-        showSection("restart-menu");
-        isProcessing = false;
-        return;
-    }
-
-    // 턴 종료 후 선택 메뉴 복귀
-    showSection("action-menu");
-    log("무엇을 할까?");
-    isProcessing = false;
+function manualSave(){
+if(!playerPkmn){
+log("저장할 게임 데이터가 없습니다!");
+return;
+}
+if(saveGame())log("💾 저장 완료!\n현재 진행 상황이 저장되었습니다.");
 }
 
-function restartGame() {
-    playerPkmn = null;
-    oppPkmn = null;
-    log(`반갑다, ${playerName}! 파트너 포켓몬을 선택하자.`);
-    showSection("setup-starter");
+function resetSave(){
+var ok=confirm("정말 세이브를 초기화할까요?\n\n포켓몬, 아이템, 층수 등 모든 진행 상황이 삭제됩니다!");
+
+if(!ok)return;
+
+try{
+localStorage.removeItem(SAVE_KEY);
+}catch(e){}
+
+playerName="카이";
+playerPkmn=null;
+oppPkmn=null;
+caughtPokemon=[];
+floor=1;
+isProcessing=false;
+gameEnded=false;
+
+inventory={
+"상처약":5,
+"좋은상처약":2,
+"이상한사탕":2,
+"몬스터볼":10,
+"슈퍼볼":2,
+"하이퍼볼":0,
+"마스터볼":0
+};
+
+document.getElementById("player-name-input").value="";
+document.getElementById("floor-display").innerText="🏰 준비 중";
+document.getElementById("opp-name").innerText="야생 포켓몬";
+document.getElementById("opp-level").innerText="Lv.?";
+document.getElementById("opp-hp-text").innerText="--/--";
+document.getElementById("player-pkmn-name").innerText="내 포켓몬";
+document.getElementById("player-level").innerText="Lv.?";
+document.getElementById("player-hp-text").innerText="--/--";
+document.getElementById("opp-hp-bar").style.width="100%";
+document.getElementById("player-hp-bar").style.width="100%";
+
+updateInfo();
+showSection("setup-name");
+log("🗑️ 세이브가 초기화되었습니다!\n새로운 모험을 시작하세요.");
+updateSaveStatus("세이브 데이터 없음");
 }
+
+function updateStatus(){
+if(!playerPkmn||!oppPkmn)return;
+
+document.getElementById("player-pkmn-name").innerText=playerPkmn.name;
+document.getElementById("player-level").innerText="Lv."+playerPkmn.level;
+document.getElementById("player-hp-text").innerText=playerPkmn.hp+"/"+playerPkmn.maxHp;
+
+var p=Math.max(0,playerPkmn.hp/playerPkmn.maxHp*100);
+document.getElementById("player-hp-bar").style.width=p+"%";
+document.getElementById("player-hp-bar").style.backgroundColor=getHpColor(p);
+
+document.getElementById("opp-name").innerText=oppPkmn.name;
+document.getElementById("opp-level").innerText="Lv."+oppPkmn.level;
+document.getElementById("opp-hp-text").innerText=oppPkmn.hp+"/"+oppPkmn.maxHp;
+
+var o=Math.max(0,oppPkmn.hp/oppPkmn.maxHp*100);
+document.getElementById("opp-hp-bar").style.width=o+"%";
+document.getElementById("opp-hp-bar").style.backgroundColor=getHpColor(o);
+
+updateInfo();
+}
+
+function updateInfo(){
+var text="🎒 ";
+itemNames.forEach(function(n){
+text+=n+" "+inventory[n]+"개  ";
+});
+document.getElementById("info").innerText=text;
+}
+
+function submitName(){
+var input=document.getElementById("player-name-input").value.trim();
+if(input)playerName=input;
+log("반갑습니다, "+playerName+"!\n파트너 포켓몬을 선택하세요!");
+showSection("setup-starter");
+}
+
+// ===================================
+// 스타팅 및 층 생성
+// ===================================
+function selectStarter(dexNo){
+playerPkmn=new Pokemon(dexNo,15);
+caughtPokemon=[playerPkmn];
+floor=1;
+gameEnded=false;
+startFloor();
+}
+
+function startFloor(){
+var wildDexNo=Math.floor(Math.random()*151)+1;
+
+var wildLevel=Math.max(5,Math.min(70,8+Math.floor(floor*0.7)+Math.floor(Math.random()*4)));
+oppPkmn=new Pokemon(wildDexNo,wildLevel);
+
+document.getElementById("floor-display").innerText="🏰 "+floor+"층";
+updateStatus();
+
+log("🏰 "+floor+"층 도착!\n야생의 "+oppPkmn.name+" Lv."+oppPkmn.level+" 등장!\n가라! "+playerPkmn.name+"!");
+
+showSection("action-menu");
+saveGame();
+}
+
+function clearFloor(){
+if(isProcessing)return;
+isProcessing=true;
+
+log("🏆 "+floor+"층 클리어!\n다음 층으로 이동합니다!");
+
+if(floor%5===0){
+giveFloorReward();
+}
+
+saveGame();
+
+setTimeout(function(){
+floor++;
+isProcessing=false;
+startFloor();
+},1600);
+}
+
+// ===================================
+// 5층 보상
+// ===================================
+function giveFloorReward(){
+var rewards=[
+["상처약",3],
+["좋은상처약",2],
+["이상한사탕",2],
+["몬스터볼",5],
+["슈퍼볼",3],
+["하이퍼볼",2],
+["마스터볼",1]
+];
+
+var reward=rewards[Math.floor(Math.random()*rewards.length)];
+inventory[reward[0]]+=reward[1];
+
+updateInfo();
+log("🎁 "+floor+"층 보상 획득!\n━━━━━━━━━━━━\n"+reward[0]+" × "+reward[1]+"\n━━━━━━━━━━━━");
+}
+
+// ===================================
+// 기술 메뉴 및 데미지
+// ===================================
+function showMoveMenu(){
+var keys=Object.keys(playerPkmn.moves);
+
+for(var i=0;i<4;i++){
+var btn=document.getElementById("move-btn-"+i);
+
+if(i<keys.length){
+var name=keys[i];
+var data=playerPkmn.moves[name];
+btn.innerText=name+"\n["+data[0]+"] 위력 "+data[1];
+btn.disabled=false;
+}else{
+btn.innerText="-";
+btn.disabled=true;
+}
+}
+
+showSection("move-menu");
+}
+
+function typeEffect(moveType,defender){
+var eff=1;
+var chart=TYPE_CHART[moveType]||{};
+
+if(chart[defender.type1]!==undefined)eff*=chart[defender.type1];
+if(defender.type2&&chart[defender.type2]!==undefined)eff*=chart[defender.type2];
+
+return eff;
+}
+
+function calculateDamage(attacker,defender,moveName){
+var data=attacker.moves[moveName];
+var moveType=data[0],power=data[1];
+
+var stab=(moveType===attacker.type1||moveType===attacker.type2)?1.5:1;
+var eff=typeEffect(moveType,defender);
+var critical=Math.random()<0.07;
+var crit=critical?1.5:1;
+var levelFactor=2*attacker.level/5+2;
+var base=((levelFactor*power*(attacker.attack/Math.max(1,defender.defense)))/50)+2;
+var random=0.9+Math.random()*0.1;
+
+var difficulty=attacker===oppPkmn?0.5:1.2;
+var damage=Math.max(1,Math.floor(base*stab*eff*crit*random*difficulty));
+
+return {damage:damage,typeEff:eff,critical:critical};
+}
+
+async function executeAttack(attacker,defender,moveName,isPlayer){
+var prefix=isPlayer?playerName+"의 ":"야생의 ";
+
+log("▶ "+prefix+attacker.name+"의 "+moveName+"!");
+await delay(450);
+
+var result=calculateDamage(attacker,defender,moveName);
+defender.hp=Math.max(0,defender.hp-result.damage);
+
+var msg=prefix+attacker.name+"의 "+moveName+"!\n";
+
+if(result.typeEff>=2)msg+="효과는 굉장했다!\n";
+else if(result.typeEff>0&&result.typeEff<=0.5)msg+="효과는 별로인 듯하다...\n";
+else if(result.typeEff===0)msg+="효과가 없는 듯하다!\n";
+
+if(result.critical)msg+="급소에 맞았다!\n";
+
+msg+=defender.name+"에게 "+result.damage+" 데미지!";
+
+log(msg);
+updateStatus();
+saveGame();
+
+await delay(650);
+}
+
+// ===================================
+// 플레이어 공격
+// ===================================
+async function playerAttack(index){
+if(isProcessing)return;
+isProcessing=true;
+showSection(null);
+
+var keys=Object.keys(playerPkmn.moves);
+var chosen=keys[index];
+
+if(!chosen){
+isProcessing=false;
+showSection("action-menu");
+return;
+}
+
+await executeAttack(playerPkmn,oppPkmn,chosen,true);
+
+if(oppPkmn.isFainted()){
+log("🎉 야생의 "+oppPkmn.name+"이(가) 쓰러졌다!");
+isProcessing=false;
+clearFloor();
+return;
+}
+
+var enemyMoves=Object.keys(oppPkmn.moves);
+var enemyMove=enemyMoves[Math.floor(Math.random()*enemyMoves.length)];
+
+await executeAttack(oppPkmn,playerPkmn,enemyMove,false);
+
+if(playerPkmn.isFainted()){
+gameOver();
+return;
+}
+
+isProcessing=false;
+showSection("action-menu");
+log("무엇을 할까요?");
+saveGame();
+}
+
+// ===================================
+// 포켓몬 포획
+// ===================================
+async function catchPokemon(){
+if(isProcessing)return;
+isProcessing=true;
+showSection(null);
+
+var ball="";
+var multiplier=1;
+
+var balls=[
+["마스터볼",999],
+["하이퍼볼",2.5],
+["슈퍼볼",1.6],
+["몬스터볼",1]
+];
+
+for(var i=0;i<balls.length;i++){
+if(inventory[balls[i][0]]>0){
+ball=balls[i][0];
+multiplier=balls[i][1];
+break;
+}
+}
+
+if(!ball){
+log("포켓몬볼이 없습니다!\n아이템을 확인하세요!");
+isProcessing=false;
+showSection("action-menu");
+return;
+}
+
+inventory[ball]--;
+updateInfo();
+saveGame();
+
+log("🎯 "+ball+"을(를) 던졌다!");
+await delay(700);
+
+var hpFactor=1-oppPkmn.hp/oppPkmn.maxHp;
+var chance=Math.min(1,(0.35+hpFactor*0.5)*multiplier);
+
+if(Math.random()<chance){
+var caught=oppPkmn;
+caughtPokemon.push(caught);
+
+// 포획 즉시 현재 출전 포켓몬 풀회복
+playerPkmn.hp=playerPkmn.maxHp;
+updateStatus();
+
+log("🎉 포획 성공!\n"+caught.name+"을(를) 잡았다!\n❤️ "+playerPkmn.name+"의 HP가 풀회복되었다!\n현재 보유: "+caughtPokemon.length+"마리");
+
+saveGame();
+
+await delay(1300);
+isProcessing=false;
+clearFloor();
+
+}else{
+log("아쉽다! 포획에 실패했다!\n야생의 "+oppPkmn.name+"이(가) 볼에서 나왔다!");
+await delay(700);
+
+var keys=Object.keys(oppPkmn.moves);
+var move=keys[Math.floor(Math.random()*keys.length)];
+
+await executeAttack(oppPkmn,playerPkmn,move,false);
+
+if(playerPkmn.isFainted()){
+gameOver();
+return;
+}
+
+isProcessing=false;
+showSection("action-menu");
+saveGame();
+}
+}
+
+// ===================================
+// 아이템 사용
+// ===================================
+function useItem(){
+var menu="🎒 아이템 목록\n\n";
+
+for(var i=0;i<itemNames.length;i++){
+menu+=(i+1)+". "+itemNames[i]+" × "+inventory[itemNames[i]]+"\n";
+}
+
+menu+="\n사용할 아이템 번호를 입력하세요.";
+
+var choice=prompt(menu);
+if(choice===null)return;
+
+var index=parseInt(choice)-1;
+
+if(index<0||index>=itemNames.length||isNaN(index)){
+log("잘못된 선택입니다.");
+return;
+}
+
+var name=itemNames[index];
+
+if(inventory[name]<=0){
+log(name+"이(가) 없습니다!");
+return;
+}
+
+if(name==="상처약"||name==="좋은상처약"){
+if(playerPkmn.hp>=playerPkmn.maxHp){
+log("HP가 이미 가득 찼습니다!");
+return;
+}
+
+inventory[name]--;
+
+var heal=name==="상처약"?50:100;
+var before=playerPkmn.hp;
+
+playerPkmn.hp=Math.min(playerPkmn.maxHp,playerPkmn.hp+heal);
+
+updateStatus();
+log("💊 "+name+" 사용!\nHP "+(playerPkmn.hp-before)+" 회복!");
+
+saveGame();
+return;
+}
+
+if(name==="이상한사탕"){
+inventory[name]--;
+
+playerPkmn.level++;
+playerPkmn.maxHp+=2;
+playerPkmn.attack+=2;
+playerPkmn.defense+=2;
+playerPkmn.hp=playerPkmn.maxHp;
+
+updateStatus();
+log("🍬 이상한사탕 사용!\n"+playerPkmn.name+" Lv."+playerPkmn.level+"!");
+
+saveGame();
+return;
+}
+
+log("포획용 볼은 포획하기 버튼을 누르면 자동으로 사용됩니다.");
+}
+
+// ===================================
+// 포켓몬 목록
+// ===================================
+function showParty(){
+var msg="📋 포켓몬 보유 목록\n━━━━━━━━━━━━\n";
+
+for(var i=0;i<caughtPokemon.length;i++){
+var p=caughtPokemon[i];
+msg+=(i+1)+". "+p.name+" Lv."+p.level+"\n";
+msg+="   HP "+p.hp+"/"+p.maxHp+"\n";
+}
+
+msg+="━━━━━━━━━━━━\n현재 출전: "+playerPkmn.name;
+log(msg);
+}
+
+// ===================================
+// 도망 및 게임 오버
+// ===================================
+function runAway(){
+if(isProcessing)return;
+
+isProcessing=true;
+floor=Math.max(1,floor-1);
+
+log("🏃 무사히 도망쳤습니다!\n한 층 내려갑니다.");
+
+saveGame();
+
+setTimeout(function(){
+isProcessing=false;
+startFloor();
+},900);
+}
+
+function gameOver(){
+isProcessing=false;
+gameEnded=true;
+
+log("💀 "+playerPkmn.name+"이(가) 쓰러졌습니다!\n도전 종료!\n최종 도달 층수: "+floor+"층\n포획한 포켓몬: "+caughtPokemon.length+"마리");
+
+showSection("restart-menu");
+saveGame();
+}
+
+function restartGame(){
+if(!playerPkmn){
+showSection("setup-starter");
+return;
+}
+
+floor=1;
+playerPkmn.hp=playerPkmn.maxHp;
+oppPkmn=null;
+gameEnded=false;
+isProcessing=false;
+
+updateInfo();
+log("🔄 새로운 도전을 시작합니다!\n파트너 포켓몬이 회복되었습니다.");
+
+startFloor();
+}
+
+// ===================================
+// 페이지 시작 시 자동 불러오기
+// ===================================
+window.addEventListener("load",function(){
+
+var loaded=loadGame();
+
+if(loaded){
+document.getElementById("floor-display").innerText="🏰 "+floor+"층";
+updateInfo();
+
+if(gameEnded){
+log("💀 저장된 게임 기록을 불러왔습니다.\n도전이 종료된 상태입니다.\n다시 도전할 수 있습니다.");
+showSection("restart-menu");
+}else if(oppPkmn){
+updateStatus();
+log("💾 저장된 모험을 불러왔습니다!\n"+floor+"층에서 이어서 시작합니다.\n야생의 "+oppPkmn.name+"이(가) 기다리고 있습니다!");
+showSection("action-menu");
+}else{
+startFloor();
+}
+
+updateSaveStatus("💾 저장 데이터 자동 불러오기 완료");
+
+}else{
+showSection("setup-name");
+updateInfo();
+log("이름을 입력하고 모험을 시작하세요!");
+updateSaveStatus("새로운 모험을 시작할 수 있습니다.");
+}
+
+});
+
+// 페이지를 나가기 직전에도 저장
+window.addEventListener("beforeunload",function(){
+saveGame();
+});
+
 </script>
-
 </body>
 </html>
-
